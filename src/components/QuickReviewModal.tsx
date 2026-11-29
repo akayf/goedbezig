@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { X, Volume2, RotateCw, CheckCircle2, ArrowRight } from 'lucide-react';
-import { CHAPTERS } from '../data/curriculum';
-import { AccentCode, SpeechSpeed } from '../types/curriculum';
+import { AccentCode, Chapter, SpeechSpeed, StudyTrack } from '../types/curriculum';
 import { speakDutch } from '../utils/speech';
 
 interface QuickReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
+  courses: Chapter[];
+  activeTrack: StudyTrack;
   accent: AccentCode;
   speechSpeed: SpeechSpeed;
   masteredWords: string[];
@@ -16,6 +17,8 @@ interface QuickReviewModalProps {
 export const QuickReviewModal: React.FC<QuickReviewModalProps> = ({
   isOpen,
   onClose,
+  courses,
+  activeTrack,
   accent,
   speechSpeed,
   masteredWords,
@@ -25,7 +28,7 @@ export const QuickReviewModal: React.FC<QuickReviewModalProps> = ({
   const [revealed, setRevealed] = useState(false);
 
   const deck = useMemo(() => {
-    const allItems = CHAPTERS.flatMap((ch) =>
+    const allItems = courses.flatMap((ch) =>
       ch.vocab.map((v) => ({
         chapterId: ch.id,
         level: ch.level,
@@ -40,12 +43,16 @@ export const QuickReviewModal: React.FC<QuickReviewModalProps> = ({
     );
     const pool = unmastered.length > 0 ? unmastered : allItems;
     return pool.slice(0, 10);
-  }, [masteredWords, isOpen]);
+  }, [courses, masteredWords, isOpen]);
 
   if (!isOpen || deck.length === 0) return null;
 
   const current = deck[idx % deck.length];
   const isMastered = masteredWords.includes(current.wordKey);
+  const unitLabel =
+    activeTrack === 'workshop' || current.chapterId >= 101
+      ? `Atölye Kurs ${current.chapterId >= 101 ? current.chapterId - 100 : current.chapterId}`
+      : `Bölüm ${current.chapterId}`;
 
   const handleNext = () => {
     setRevealed(false);
@@ -69,8 +76,8 @@ export const QuickReviewModal: React.FC<QuickReviewModalProps> = ({
               Günün Hızlı Tekrarı
             </h2>
             <p className="text-xs text-slate-400 tabular-nums mt-0.5">
-              Kart {(idx % deck.length) + 1} / {deck.length} · Bölüm{' '}
-              {current.chapterId} ({current.level})
+              Kart {(idx % deck.length) + 1} / {deck.length} · {unitLabel} (
+              {current.level})
             </p>
           </div>
           <button

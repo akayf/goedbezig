@@ -8,11 +8,13 @@ import {
   PlayCircle
 } from 'lucide-react';
 import { CHAPTERS } from './data/curriculum';
+import { WORKSHOP_COURSES } from './data/workshopCurriculum';
 import {
   AccentCode,
   AppState,
   CefrLevel,
-  SpeechSpeed
+  SpeechSpeed,
+  StudyTrack
 } from './types/curriculum';
 import { HeaderBar, AcademyView } from './components/HeaderBar';
 import { VocabSection } from './components/VocabSection';
@@ -30,6 +32,10 @@ const LEGACY_STORAGE_KEY = 'goed_bezig_nl_academy_v1';
 type StudyTab = 'vocab' | 'grammar' | 'quiz' | 'dictation';
 type LevelFilter = 'ALL' | CefrLevel;
 
+function getDatasetForTrack(track: StudyTrack) {
+  return track === 'workshop' ? WORKSHOP_COURSES : CHAPTERS;
+}
+
 function getDefaultState(): AppState {
   return {
     accent: 'nl-NL',
@@ -37,7 +43,10 @@ function getDefaultState(): AppState {
     completedIds: [],
     masteredWords: [],
     mistakes: [],
-    activeChapterId: 1
+    activeChapterId: CHAPTERS[0].id,
+    activeTrack: 'curriculum',
+    activeCurriculumId: CHAPTERS[0].id,
+    activeWorkshopId: WORKSHOP_COURSES[0].id
   };
 }
 
@@ -48,9 +57,33 @@ function loadInitialState(): AppState {
       localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return getDefaultState();
     const parsed = JSON.parse(raw);
+    const activeTrack: StudyTrack =
+      parsed.activeTrack === 'workshop' ? 'workshop' : 'curriculum';
+    const dataset = getDatasetForTrack(activeTrack);
+    const fallbackId = dataset[0].id;
+    const validActiveId = dataset.some((c) => c.id === parsed.activeChapterId)
+      ? parsed.activeChapterId
+      : fallbackId;
+
     return {
       ...getDefaultState(),
       ...parsed,
+      activeTrack,
+      activeChapterId: validActiveId,
+      activeCurriculumId: CHAPTERS.some(
+        (c) => c.id === parsed.activeCurriculumId
+      )
+        ? parsed.activeCurriculumId
+        : activeTrack === 'curriculum'
+          ? validActiveId
+          : CHAPTERS[0].id,
+      activeWorkshopId: WORKSHOP_COURSES.some(
+        (c) => c.id === parsed.activeWorkshopId
+      )
+        ? parsed.activeWorkshopId
+        : activeTrack === 'workshop'
+          ? validActiveId
+          : WORKSHOP_COURSES[0].id,
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
       masteredWords: Array.isArray(parsed.masteredWords)
         ? parsed.masteredWords
@@ -67,9 +100,10 @@ export default function App() {
   const [activeView, setActiveView] = useState<AcademyView>('curriculum');
   const [activeTab, setActiveTab] = useState<StudyTab>('quiz');
   const [activeVideoId, setActiveVideoId] = useState<string>(() => {
+    const initial = loadInitialState();
+    const dataset = getDatasetForTrack(initial.activeTrack);
     const ch =
-      CHAPTERS.find((c) => c.id === loadInitialState().activeChapterId) ||
-      CHAPTERS[0];
+      dataset.find((c) => c.id === initial.activeChapterId) || dataset[0];
     return ch.videoId;
   });
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('ALL');
@@ -85,15 +119,41 @@ export default function App() {
     }
   }, [state]);
 
+  const activeDataset = useMemo(
+    () => getDatasetForTrack(state.activeTrack),
+    [state.activeTrack]
+  );
+
   const activeChapter = useMemo(
     () =>
-      CHAPTERS.find((c) => c.id === state.activeChapterId) || CHAPTERS[0],
-    [state.activeChapterId]
+      activeDataset.find((c) => c.id === state.activeChapterId) ||
+      activeDataset[0],
+    [activeDataset, state.activeChapterId]
   );
+
+  const availableLevelFilters = useMemo<
+    Array<{ id: LevelFilter; label: string }>
+  >(() => {
+    if (state.activeTrack === 'workshop') {
+      return [
+        { id: 'ALL', label: 'Tümü' },
+        { id: 'A1', label: 'A1' },
+        { id: 'A2', label: 'A2' },
+        { id: 'B1', label: 'B1' }
+      ];
+    }
+    return [
+      { id: 'ALL', label: 'Tümü' },
+      { id: 'A1', label: 'A1' },
+      { id: 'A2', label: 'A2' },
+      { id: 'B1', label: 'B1' },
+      { id: 'B1+', label: 'B1+' }
+    ];
+  }, [state.activeTrack]);
 
   const filteredChapters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return CHAPTERS.filter((ch) => {
+    return activeDataset.filter((ch) => {
       const matchesLevel = levelFilter === 'ALL' || ch.level === levelFilter;
       if (!matchesLevel) return false;
       if (!q) return true;
@@ -107,7 +167,7 @@ export default function App() {
       );
       return inTitle || inVocab || inGrammar;
     });
-  }, [levelFilter, searchQuery]);
+  }, [activeDataset, levelFilter, searchQuery]);
 
   const activeVideo = useMemo(
     () =>
@@ -116,16 +176,52 @@ export default function App() {
     [activeChapter, activeVideoId]
   );
 
+  const selectTrack = (track: StudyTrack) => {
+    const dataset = getDatasetForTrack(track);
+    const savedId =
+      track === 'workshop' ? state.activeWorkshopId : state.activeCurriculumId;
+    const targetChapter =
+      dataset.find((c) => c.id === savedId) || dataset[0];
+
+    setState((prev) => ({
+      ...prev,
+      activeTrack: track,
+      activeChapterId: targetChapter.id
+    }));
+    setActiveVideoId(
+      targetChapter.videoId || targetChapter.videos[0]?.videoId || ''
+    );
+    if (track === 'workshop' && levelFilter === 'B1+') {
+      setLevelFilter('ALL');
+    }
+    setActiveView('curriculum');
+  };
+
   const selectChapter = (
     chapterId: number,
     targetTab?: StudyTab,
     targetVideoId?: string
   ) => {
-    const ch = CHAPTERS.find((c) => c.id === chapterId) || CHAPTERS[0];
-    setState((prev) => ({ ...prev, activeChapterId: ch.id }));
+    const inWorkshop = WORKSHOP_COURSES.some((c) => c.id === chapterId);
+    const targetTrack: StudyTrack = inWorkshop ? 'workshop' : 'curriculum';
+    const dataset = getDatasetForTrack(targetTrack);
+    const ch = dataset.find((c) => c.id === chapterId) || dataset[0];
+
+    setState((prev) => ({
+      ...prev,
+      activeTrack: targetTrack,
+      activeChapterId: ch.id,
+      activeCurriculumId:
+        targetTrack === 'curriculum' ? ch.id : prev.activeCurriculumId,
+      activeWorkshopId:
+        targetTrack === 'workshop' ? ch.id : prev.activeWorkshopId
+    }));
     setActiveVideoId(
       targetVideoId || ch.videoId || ch.videos[0]?.videoId || ''
     );
+    if (targetTrack === 'workshop' && levelFilter === 'B1+') {
+      setLevelFilter('ALL');
+    }
     if (targetTab) {
       setActiveTab(targetTab);
     }
@@ -210,42 +306,56 @@ export default function App() {
     const fresh = getDefaultState();
     setState(fresh);
     setActiveVideoId(CHAPTERS[0].videoId);
+    setLevelFilter('ALL');
+    setSearchQuery('');
     setConfirmingReset(false);
     setActiveView('curriculum');
   };
 
+  const isWorkshop = state.activeTrack === 'workshop';
+  const trackCompletedCount = activeDataset.filter((c) =>
+    state.completedIds.includes(c.id)
+  ).length;
   const isChapterDone = state.completedIds.includes(activeChapter.id);
-  const currentChapterIndex = CHAPTERS.findIndex(
+  const currentChapterIndex = activeDataset.findIndex(
     (c) => c.id === activeChapter.id
   );
   const prevChapter =
-    currentChapterIndex > 0 ? CHAPTERS[currentChapterIndex - 1] : null;
+    currentChapterIndex > 0 ? activeDataset[currentChapterIndex - 1] : null;
   const nextChapter =
-    currentChapterIndex < CHAPTERS.length - 1
-      ? CHAPTERS[currentChapterIndex + 1]
+    currentChapterIndex < activeDataset.length - 1
+      ? activeDataset[currentChapterIndex + 1]
       : null;
+
+  const formatChapterBadge = (id: number) =>
+    isWorkshop ? `Kurs ${id - 100}` : `Bölüm ${id}`;
 
   return (
     <div id="top" className="min-h-screen bg-[#0B1120] text-slate-100 flex flex-col">
       <HeaderBar
         activeView={activeView}
+        activeTrack={state.activeTrack}
         onSelectView={setActiveView}
+        onSelectTrack={selectTrack}
         onOpenQuickReview={() => setQuickReviewOpen(true)}
       />
 
       <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Workspace Hero & Audio Controls */}
+        {/* Workspace Hero, Track Selector & Audio Controls */}
         <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 tabular-nums">
               <span className="text-amber-300 font-medium">
                 NL &amp; BE (Vlaanderen)
               </span>
               <span aria-hidden="true">·</span>
-              <span>A1–B1+ Müfredat</span>
+              <span>
+                {isWorkshop ? 'Hollandaca Atölyesi (9 Kurs)' : 'A1–B1+ Müfredat (14 Bölüm)'}
+              </span>
               <span aria-hidden="true">·</span>
               <span className="text-emerald-300 font-medium">
-                {state.completedIds.length} / {CHAPTERS.length} Bölüm Tamamlandı
+                {trackCompletedCount} / {activeDataset.length}{' '}
+                {isWorkshop ? 'Kurs' : 'Bölüm'} Tamamlandı
               </span>
               <span aria-hidden="true">·</span>
               <span
@@ -269,6 +379,35 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div
+              role="group"
+              aria-label="Çalışma dizini seçici"
+              className="flex rounded-lg bg-[#0B1120] p-1 border border-slate-800"
+            >
+              <button
+                type="button"
+                onClick={() => selectTrack('curriculum')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  state.activeTrack === 'curriculum'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                A1–B1+ (14 Bölüm)
+              </button>
+              <button
+                type="button"
+                onClick={() => selectTrack('workshop')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  state.activeTrack === 'workshop'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                Atölye (9 Kurs)
+              </button>
+            </div>
+
             <div
               role="group"
               aria-label="Ses aksanı seçimi"
@@ -366,6 +505,8 @@ export default function App() {
         {(activeView === 'mistakes' || activeView === 'progress') && (
           <MistakeNotebook
             mode={activeView}
+            activeTrack={state.activeTrack}
+            courses={activeDataset}
             completedIds={state.completedIds}
             masteredWords={state.masteredWords}
             mistakes={state.mistakes}
@@ -376,11 +517,13 @@ export default function App() {
 
         {activeView === 'curriculum' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Sidebar: 14 Chapters */}
+            {/* Left Sidebar: Active Track Chapters / Workshop Courses */}
             <aside className="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 lg:sticky lg:top-6">
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-sm font-semibold text-slate-200">
-                  Müfredat ({CHAPTERS.length} Bölüm)
+                  {isWorkshop
+                    ? `Hollandaca Atölyesi (${WORKSHOP_COURSES.length} Kurs)`
+                    : `Müfredat (${CHAPTERS.length} Bölüm)`}
                 </h2>
                 <span className="text-xs text-slate-400 tabular-nums">
                   {filteredChapters.length} gösteriliyor
@@ -396,7 +539,11 @@ export default function App() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Bölüm, kelime veya konu ara..."
+                  placeholder={
+                    isWorkshop
+                      ? 'Kurs, kelime veya konu ara...'
+                      : 'Bölüm, kelime veya konu ara...'
+                  }
                   className="w-full pl-9 pr-3 py-2 rounded-lg text-xs bg-[#0B1120] border border-slate-800 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -406,15 +553,7 @@ export default function App() {
                 aria-label="CEFR seviye filtresi"
                 className="flex flex-wrap gap-1 p-1 rounded-lg bg-[#0B1120] border border-slate-800"
               >
-                {(
-                  [
-                    { id: 'ALL', label: 'Tümü' },
-                    { id: 'A1', label: 'A1' },
-                    { id: 'A2', label: 'A2' },
-                    { id: 'B1', label: 'B1' },
-                    { id: 'B1+', label: 'B1+' }
-                  ] as const
-                ).map((lvl) => (
+                {availableLevelFilters.map((lvl) => (
                   <button
                     key={lvl.id}
                     type="button"
@@ -433,7 +572,7 @@ export default function App() {
               <div className="space-y-2 max-h-[62vh] overflow-y-auto pr-1 custom-scrollbar">
                 {filteredChapters.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-400 border border-slate-800 rounded-xl bg-[#0B1120]">
-                    Aramanızla eşleşen bölüm bulunamadı.
+                    Aramanızla eşleşen {isWorkshop ? 'kurs' : 'bölüm'} bulunamadı.
                   </div>
                 ) : (
                   filteredChapters.map((ch) => {
@@ -460,7 +599,7 @@ export default function App() {
                               {ch.level}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span>Bölüm {ch.id}</span>
+                            <span>{formatChapterBadge(ch.id)}</span>
                           </div>
                           <div className="font-semibold text-sm text-white leading-snug">
                             {ch.title}
@@ -501,10 +640,12 @@ export default function App() {
                   <div className="space-y-1">
                     <div className="text-xs font-medium text-sky-300 tabular-nums">
                       {activeChapter.level} · {activeChapter.duration} ·{' '}
-                      {activeChapter.videos.length} seçili video
+                      {activeChapter.videos.length} video
                     </div>
                     <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
-                      Bölüm {activeChapter.id}: {activeChapter.title}
+                      {isWorkshop
+                        ? activeChapter.title
+                        : `Bölüm ${activeChapter.id}: ${activeChapter.title}`}
                     </h2>
                   </div>
 
@@ -531,14 +672,14 @@ export default function App() {
                 {/* Chapter Video Selector */}
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-slate-400">
-                    Bölüm Videoları
+                    {isWorkshop ? 'Kurs Videoları' : 'Bölüm Videoları'}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
                     {activeChapter.videos.map((v, idx) => {
                       const isActive = v.videoId === activeVideoId;
                       return (
                         <button
-                          key={v.videoId}
+                          key={`${v.videoId}-${idx}`}
                           type="button"
                           onClick={() => setActiveVideoId(v.videoId)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors text-left cursor-pointer ${
@@ -552,7 +693,7 @@ export default function App() {
                             aria-hidden="true"
                           />
                           <span className="truncate max-w-[260px] sm:max-w-[340px]">
-                            {idx + 1}. {v.title}
+                            {v.title}
                           </span>
                         </button>
                       );
@@ -598,8 +739,10 @@ export default function App() {
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                     <span>
                       {prevChapter
-                        ? `Önceki: Bölüm ${prevChapter.id}`
-                        : 'İlk Bölüm'}
+                        ? `Önceki: ${formatChapterBadge(prevChapter.id)}`
+                        : isWorkshop
+                          ? 'İlk Kurs'
+                          : 'İlk Bölüm'}
                     </span>
                   </button>
 
@@ -615,8 +758,10 @@ export default function App() {
                   >
                     <span>
                       {nextChapter
-                        ? `Sonraki: Bölüm ${nextChapter.id}`
-                        : 'Son Bölüm'}
+                        ? `Sonraki: ${formatChapterBadge(nextChapter.id)}`
+                        : isWorkshop
+                          ? 'Son Kurs'
+                          : 'Son Bölüm'}
                     </span>
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -626,7 +771,7 @@ export default function App() {
               {/* Study Tabs Bar */}
               <div
                 role="tablist"
-                aria-label="Bölüm çalışma sekmeleri"
+                aria-label="Çalışma sekmeleri"
                 className="flex flex-wrap gap-2"
               >
                 {(
@@ -733,6 +878,8 @@ export default function App() {
       <QuickReviewModal
         isOpen={quickReviewOpen}
         onClose={() => setQuickReviewOpen(false)}
+        courses={activeDataset}
+        activeTrack={state.activeTrack}
         accent={state.accent}
         speechSpeed={state.speechSpeed}
         masteredWords={state.masteredWords}

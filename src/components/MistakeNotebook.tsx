@@ -1,10 +1,13 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, Trash2, BookOpen } from 'lucide-react';
 import { CHAPTERS } from '../data/curriculum';
-import { CefrLevel, MistakeRecord } from '../types/curriculum';
+import { WORKSHOP_COURSES } from '../data/workshopCurriculum';
+import { CefrLevel, Chapter, MistakeRecord, StudyTrack } from '../types/curriculum';
 
 interface MistakeNotebookProps {
   mode: 'mistakes' | 'progress';
+  activeTrack: StudyTrack;
+  courses: Chapter[];
   completedIds: number[];
   masteredWords: string[];
   mistakes: MistakeRecord[];
@@ -13,43 +16,64 @@ interface MistakeNotebookProps {
 }
 
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B1+'];
+const ALL_COURSES: Chapter[] = [...CHAPTERS, ...WORKSHOP_COURSES];
 
 export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
   mode,
+  activeTrack,
+  courses,
   completedIds,
   masteredWords,
   mistakes,
   onGoToChapter,
   onDismissMistake
 }) => {
-  const totalVocabCount = CHAPTERS.reduce((sum, c) => sum + c.vocab.length, 0);
-  const totalLessonsPercent = Math.round(
-    (completedIds.length / CHAPTERS.length) * 100
+  const isWorkshop = activeTrack === 'workshop';
+  const unitLabel = isWorkshop ? 'Kurs' : 'Bölüm';
+  const trackSubtitle = isWorkshop ? 'Hollandaca Atölyesi · 9 Kurs' : 'A1–B1+ · 14 Bölüm';
+
+  const trackCompletedCount = courses.filter((c) =>
+    completedIds.includes(c.id)
+  ).length;
+  const totalVocabCount = courses.reduce((sum, c) => sum + c.vocab.length, 0);
+  const trackMasteredCount = courses.reduce(
+    (sum, ch) =>
+      sum +
+      ch.vocab.filter((v) =>
+        masteredWords.includes(`ch${ch.id}:${v.nl.toLowerCase()}`)
+      ).length,
+    0
   );
+  const totalLessonsPercent =
+    courses.length > 0
+      ? Math.round((trackCompletedCount / courses.length) * 100)
+      : 0;
 
   return (
     <section className="space-y-6">
       <div className="border-b border-slate-800 pb-5 space-y-1.5">
         <p className="text-xs font-medium text-amber-400">
-          Kişisel Takip · A1–B1+
+          Kişisel Takip · {trackSubtitle}
         </p>
         <h2 className="font-display text-2xl font-bold text-white">
           {mode === 'mistakes'
             ? 'Hata Defteri ve Yanlış Tekrarı'
-            : 'Müfredat İlerlemesi ve Kelime Hakimiyeti'}
+            : isWorkshop
+              ? 'Atölye İlerlemesi ve Kelime Hakimiyeti'
+              : 'Müfredat İlerlemesi ve Kelime Hakimiyeti'}
         </h2>
         <p className="text-sm text-slate-400 max-w-2xl">
           {mode === 'mistakes'
-            ? 'Alıştırmalarda yanlış yanıtladığınız sorular burada toplanır. İlgili bölüme dönüp doğru yanıtladığınızda kayıt otomatik silinir.'
-            : 'Tamamladığınız bölümler, seviyelere göre dağılımınız ve öğrendiğiniz Hollandaca kalıpların özeti.'}
+            ? 'Alıştırmalarda yanlış yanıtladığınız sorular burada toplanır. İlgili derse dönüp doğru yanıtladığınızda kayıt otomatik silinir.'
+            : 'Tamamladığınız dersler, seviyelere göre dağılımınız ve öğrendiğiniz Hollandaca kalıpların özeti.'}
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div className="text-xs text-slate-400">Tamamlanan Bölüm</div>
+          <div className="text-xs text-slate-400">Tamamlanan {unitLabel}</div>
           <div className="font-display text-2xl font-bold text-white tabular-nums">
-            {completedIds.length} / {CHAPTERS.length}
+            {trackCompletedCount} / {courses.length}
           </div>
           <div className="text-xs text-emerald-400 tabular-nums">
             %{totalLessonsPercent} tamamlandı
@@ -59,7 +83,7 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
         <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
           <div className="text-xs text-slate-400">Öğrenilen İfade</div>
           <div className="font-display text-2xl font-bold text-white tabular-nums">
-            {masteredWords.length} / {totalVocabCount}
+            {trackMasteredCount} / {totalVocabCount}
           </div>
           <div className="text-xs text-sky-400">Kelimeler &amp; Kalıplar</div>
         </div>
@@ -82,7 +106,8 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {LEVELS.map((lvl) => {
-              const lvlChapters = CHAPTERS.filter((c) => c.level === lvl);
+              const lvlChapters = courses.filter((c) => c.level === lvl);
+              if (lvlChapters.length === 0) return null;
               const doneCount = lvlChapters.filter((c) =>
                 completedIds.includes(c.id)
               ).length;
@@ -97,7 +122,7 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
                       {lvl}
                     </span>
                     <span className="text-xs text-slate-400 tabular-nums">
-                      {doneCount} / {lvlChapters.length} bölüm
+                      {doneCount} / {lvlChapters.length} {unitLabel.toLowerCase()}
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -113,14 +138,15 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
 
           <div className="pt-2">
             <h4 className="text-sm font-semibold text-white mb-3">
-              Bölüm Durumları
+              {unitLabel} Durumları
             </h4>
             <div className="divide-y divide-slate-800 border border-slate-800 rounded-xl bg-[#0B1120]">
-              {CHAPTERS.map((ch) => {
+              {courses.map((ch) => {
                 const isDone = completedIds.includes(ch.id);
                 const chMastered = ch.vocab.filter((v) =>
                   masteredWords.includes(`ch${ch.id}:${v.nl.toLowerCase()}`)
                 ).length;
+                const displayNumber = ch.id >= 101 ? ch.id - 100 : ch.id;
 
                 return (
                   <div
@@ -129,7 +155,7 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
                   >
                     <div className="space-y-0.5">
                       <div className="text-xs text-slate-400 tabular-nums">
-                        Bölüm {ch.id} · {ch.level} · {ch.videos.length} video
+                        {unitLabel} {displayNumber} · {ch.level} · {ch.videos.length} video
                       </div>
                       <div className="font-medium text-sm text-white">
                         {ch.title}
@@ -177,17 +203,22 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
                 Şu an hata defterinizde bekleyen soru yok.
               </p>
               <p className="text-xs text-slate-400">
-                Bölüm alıştırmalarında hata yaptığınızda sorular otomatik olarak buraya eklenir.
+                Alıştırmalarda hata yaptığınızda sorular otomatik olarak buraya eklenir.
               </p>
             </div>
           ) : (
             <div className="divide-y divide-slate-800 border border-slate-800 rounded-xl bg-[#0B1120]">
               {mistakes.map((m) => {
-                const ch = CHAPTERS.find((c) => c.id === m.chapterId);
+                const ch = ALL_COURSES.find((c) => c.id === m.chapterId);
                 const matchedVideo =
                   ch && m.videoId
                     ? ch.videos.find((v) => v.videoId === m.videoId)
                     : undefined;
+                const isWorkshopItem = m.chapterId >= 101;
+                const labelPrefix = isWorkshopItem
+                  ? `Atölye Kurs ${m.chapterId - 100}`
+                  : `Bölüm ${m.chapterId}`;
+
                 return (
                   <div
                     key={m.key}
@@ -195,7 +226,7 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({
                   >
                     <div className="space-y-1">
                       <div className="text-xs font-medium text-rose-300 tabular-nums">
-                        Bölüm {m.chapterId}
+                        {labelPrefix}
                         {ch ? ` · ${ch.level} · ${ch.title}` : ''}
                         {matchedVideo ? ` · ${matchedVideo.title}` : ''}
                       </div>

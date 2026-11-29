@@ -452,5 +452,293 @@ export const VOCAB_USAGE_TESTS: Record<string, VocabUsageChallenge> = {
     correctUsage: 'bereiken',
     distractors: ['bereikt', 'succes', 'doorzetter'],
     explanation: '"Kun je" modal yapısından sonra hedefe ulaşmak anlamındaki mastar fiil "bereiken" gelir.'
+  },
+
+  // Workshop 101
+  'ch101:nieuw': {
+    sentenceWithBlank: 'We zijn hier nog maar net ___.',
+    correctUsage: 'nieuw',
+    distractors: ['geen', 'huis', 'vinden'],
+    explanation: '"Hier nieuw zijn" kalıbında sıfat olarak "nieuw" (yeni) kullanılır.'
+  },
+  'ch101:het huis': {
+    sentenceWithBlank: 'Ons ___ is niet groot, maar wel gezellig.',
+    correctUsage: 'huis',
+    distractors: ['nieuw', 'tijd', 'geen'],
+    explanation: '"Ons" iyelik zamiri "het" artikelli tekil isim ("huis") ile birlikte kullanılır.'
+  },
+  'ch101:hebben': {
+    sentenceWithBlank: 'Ik ___ vandaag niet veel tijd.',
+    correctUsage: 'heb',
+    distractors: ['hebben', 'ben', 'vind'],
+    explanation: '"Ik" öznesiyle "hebben" fiili "heb" şeklinde çekimlenir.'
+  },
+  'ch101:geen': {
+    sentenceWithBlank: 'Ik heb ___ tijd vandaag.',
+    correctUsage: 'geen',
+    distractors: ['niet', 'nieuw', 'het'],
+    explanation: 'Artikelsiz veya belirsiz isim öbeklerini ("tijd") olumsuz yaparken "geen" kullanılır.'
+  },
+  'ch101:vinden': {
+    sentenceWithBlank: 'Wat ___ jij van deze cursus?',
+    correctUsage: 'vind',
+    distractors: ['vinden', 'heb', 'ben'],
+    explanation: 'Soruda "jij" öznesinden önce fiil kök halinde ("vind") gelir.'
+  },
+
+  // Workshop 102
+  'ch102:kunnen': {
+    sentenceWithBlank: '___ jij vandaag even helpen?',
+    correctUsage: 'Kun',
+    distractors: ['Kunnen', 'Mag', 'Hoeft'],
+    explanation: 'Yetenek veya rica sorusunda "jij" önünde "kunnen" fiili "Kun" biçimini alır.'
+  },
+  'ch102:mogen': {
+    sentenceWithBlank: '___ ik hier even zitten?',
+    correctUsage: 'Mag',
+    distractors: ['Mogen', 'Kun', 'Ga'],
+    explanation: 'İzin isterken "Mag ik...?" kalıbı kullanılır.'
+  },
+  'ch102:hoeven niet': {
+    sentenceWithBlank: 'Je ___ vandaag ___ te werken.',
+    correctUsage: 'hoeft ... niet',
+    distractors: ['mag ... niet', 'moet ... niet', 'kunt ... geen'],
+    explanation: '"Zorunda olmamak" anlamında "hoeven niet ... te" yapısı tercih edilir.'
+  },
+  'ch102:gaan': {
+    sentenceWithBlank: 'Ik ___ morgen een mail sturen.',
+    correctUsage: 'ga',
+    distractors: ['gaan', 'zou', 'mag'],
+    explanation: 'Gelecek planını anlatırken "Ik ga + mastar" yapısı kullanılır.'
+  },
+  'ch102:zouden': {
+    sentenceWithBlank: '___ je mij kunnen helpen?',
+    correctUsage: 'Zou',
+    distractors: ['Zouden', 'Ga', 'Hoef'],
+    explanation: 'Tekil "je" öznesiyle nazik rica kurarken "Zou je..." kullanılır.'
+  },
+
+  // Workshop 103
+  'ch103:dat': {
+    sentenceWithBlank: 'Ik denk ___ het morgen droog blijft.',
+    correctUsage: 'dat',
+    distractors: ['omdat', 'als', 'wanneer'],
+    explanation: 'Düşünce aktaran yan cümleyi ana cümleye "dat" bağlar.'
+  },
+  'ch103:omdat': {
+    sentenceWithBlank: 'Ik blijf thuis ___ ik moe ben.',
+    correctUsage: 'omdat',
+    distractors: ['dat', 'of', 'als'],
+    explanation: 'Sebep bildiren yan cümle "omdat" (çünkü / -dığı için) ile kurulur.'
+  },
+  'ch103:of': {
+    sentenceWithBlank: 'Ik weet niet ___ hij vandaag komt.',
+    correctUsage: 'of',
+    distractors: ['dat', 'omdat', 'wanneer'],
+    explanation: 'Belirsizlik veya "-ıp -madığını" ifade ederken "of" kullanılır.'
+  },
+  'ch103:als': {
+    sentenceWithBlank: '___ ik tijd heb, bel ik je.',
+    correctUsage: 'Als',
+    distractors: ['Omdat', 'Dat', 'Of'],
+    explanation: 'Koşul bildiren yan cümle "Als" (Eğer / -dığında) ile başlar.'
+  },
+  'ch103:wanneer': {
+    sentenceWithBlank: 'Ik weet niet ___ de trein vertrekt.',
+    correctUsage: 'wanneer',
+    distractors: ['omdat', 'dat', 'als'],
+    explanation: 'Zaman sorusu içeren yan cümlelerde "wanneer" (ne zaman) kullanılır.'
+  },
+
+  // Workshop 104
+  'ch104:om ... te': {
+    sentenceWithBlank: 'Ik leer Nederlands ___ hier ___ werken.',
+    correctUsage: 'om ... te',
+    distractors: ['omdat ... te', 'dat ... te', 'voor ... te'],
+    explanation: 'Amaç bildiren yan cümlelerde "om ... te + mastar" kalıbı kullanılır.'
+  },
+  'ch104:proberen': {
+    sentenceWithBlank: 'Ik ___ elke dag te oefenen.',
+    correctUsage: 'probeer',
+    distractors: ['proberen', 'vergeet', 'belangrijk'],
+    explanation: '"Ik" öznesiyle "proberen" fiili "probeer" olarak çekimlenir.'
+  },
+  'ch104:vergeten': {
+    sentenceWithBlank: '___ niet om je huiswerk te maken.',
+    correctUsage: 'Vergeet',
+    distractors: ['Probeer', 'Belangrijk', 'Opbellen'],
+    explanation: 'Emir kipinde "Unutma" demek için kök biçim "Vergeet" başa gelir.'
+  },
+  'ch104:belangrijk': {
+    sentenceWithBlank: 'Het is ___ om veel te luisteren.',
+    correctUsage: 'belangrijk',
+    distractors: ['proberen', 'vergeten', 'opbellen'],
+    explanation: '"Het is belangrijk om..." kalıbı "… yapmak önemlidir" anlamına gelir.'
+  },
+  'ch104:opbellen': {
+    sentenceWithBlank: 'Ik ga haar morgen ___.',
+    correctUsage: 'opbellen',
+    distractors: ['bel op', 'op te bellen', 'vergeten'],
+    explanation: '"Ik ga..." yardımcı fiiliyle ayrılabilir fiil cümle sonunda mastar ("opbellen") kalır.'
+  },
+
+  // Workshop 105
+  'ch105:hebben / zijn': {
+    sentenceWithBlank: 'Ik heb gisteren gewerkt en ___ thuisgebleven.',
+    correctUsage: 'ben',
+    distractors: ['heb', 'word', 'kan'],
+    explanation: '"Thuisblijven" (evde kalmak) fiili Perfectum zamanda "zijn" yardımcı fiilini alır.'
+  },
+  'ch105:gisteren': {
+    sentenceWithBlank: '___ heb ik een boek gelezen.',
+    correctUsage: 'Gisteren',
+    distractors: ['Gewerkt', 'Vertrokken', 'Verleden'],
+    explanation: 'Dün gerçekleşen geçmiş eylem için zaman zarfı "Gisteren" başa gelir.'
+  },
+  'ch105:verleden tijd': {
+    sentenceWithBlank: 'Vroeger ___ ik in een andere stad.',
+    correctUsage: 'woonde',
+    distractors: ['woon', 'gewoond', 'vertrokken'],
+    explanation: 'Geçmişte devam eden durumlar için "imperfectum" ("woonde") kullanılır.'
+  },
+  'ch105:gewerkt': {
+    sentenceWithBlank: 'Heb jij vandaag hard ___?',
+    correctUsage: 'gewerkt',
+    distractors: ['werken', 'werkte', 'vertrokken'],
+    explanation: '"Heb jij..." Perfectum sorusunda fiilin ortacı ("gewerkt") cümle sonuna gelir.'
+  },
+  'ch105:vertrokken': {
+    sentenceWithBlank: 'De trein is op tijd ___.',
+    correctUsage: 'vertrokken',
+    distractors: ['gewerkt', 'gisteren', 'vertrekken'],
+    explanation: '"Is" yardımcı fiiliyle hareket fiilinin ortacı "vertrokken" kullanılır.'
+  },
+
+  // Workshop 106
+  'ch106:die': {
+    sentenceWithBlank: '___ man woont hier om de hoek.',
+    correctUsage: 'Die',
+    distractors: ['Dat', 'Dit', 'Wat'],
+    explanation: '"De man" (de-kelime) için işaret zamiri "Die" kullanılır.'
+  },
+  'ch106:dat': {
+    sentenceWithBlank: '___ boek vind ik erg interessant.',
+    correctUsage: 'Dat',
+    distractors: ['Die', 'Deze', 'Wie'],
+    explanation: '"Het boek" (het-kelime) için işaret zamiri "Dat" seçilir.'
+  },
+  'ch106:deze / dit': {
+    sentenceWithBlank: '___ cursus helpt mij enorm.',
+    correctUsage: 'Deze',
+    distractors: ['Dit', 'Dat', 'Wie'],
+    explanation: '"De cursus" (de-kelime) için yakın işaret zamiri "Deze" olur.'
+  },
+  'ch106:waar + edat': {
+    sentenceWithBlank: 'Het onderwerp ___ we praten is actueel.',
+    correctUsage: 'waarover',
+    distractors: ['die over', 'dat met', 'wie voor'],
+    explanation: 'Cansız bir kavram hakkında konuşurken ("praten over") ilgi zarfı "waarover" oluşur.'
+  },
+  'ch106:wie / wat': {
+    sentenceWithBlank: 'Degene ___ dat heeft gezegd, heeft gelijk.',
+    correctUsage: 'wie',
+    distractors: ['wat', 'dat', 'deze'],
+    explanation: 'Kişiye gönderme yaparken "degene wie..." (veya "die") kullanılır.'
+  },
+
+  // Workshop 107
+  'ch107:opstaan': {
+    sentenceWithBlank: 'Ik ___ elke dag om zeven uur ___.',
+    correctUsage: 'sta ... op',
+    distractors: ['opsta ...', 'neem ... mee', 'bel ... op'],
+    explanation: 'Düz cümlede ayrılabilir "opstaan" fiili ayrılır: "Ik sta ... op".'
+  },
+  'ch107:meenemen': {
+    sentenceWithBlank: 'Neem je je paraplu ___?',
+    correctUsage: 'mee',
+    distractors: ['op', 'uit', 'af'],
+    explanation: '"Meenemen" fiilinin ayrılan öneki "mee" cümle sonuna gider.'
+  },
+  'ch107:uitdoen / uitzetten': {
+    sentenceWithBlank: 'Doe het licht even ___ als je weggaat.',
+    correctUsage: 'uit',
+    distractors: ['mee', 'op', 'af'],
+    explanation: 'Işığı kapatmak anlamındaki "uitdoen" fiilinin öneki "uit"tir.'
+  },
+  'ch107:opbellen': {
+    sentenceWithBlank: 'Ik bel je vanavond even ___.',
+    correctUsage: 'op',
+    distractors: ['uit', 'mee', 'af'],
+    explanation: 'Telefonla aramak için "opbellen" ayrılır ve sona "op" gelir.'
+  },
+  'ch107:afspreken': {
+    sentenceWithBlank: 'We spreken morgen om vijf uur ___.',
+    correctUsage: 'af',
+    distractors: ['op', 'mee', 'uit'],
+    explanation: 'Buluşmak için sözleşmek anlamındaki "afspreken" fiilinde "af" cümle sonuna gider.'
+  },
+
+  // Workshop 108
+  'ch108:zich afvragen': {
+    sentenceWithBlank: 'Ik ___ wanneer hij terugkomt.',
+    correctUsage: 'vraag me af',
+    distractors: ['vraag zich af', 'voel me', 'herinner me'],
+    explanation: '"Ik" öznesiyle "zich afvragen" fiili "vraag me af" biçiminde ayrılır.'
+  },
+  'ch108:zich voelen': {
+    sentenceWithBlank: 'Ik ___ vandaag een stuk beter.',
+    correctUsage: 'voel me',
+    distractors: ['voel zich', 'voel ons', 'red me'],
+    explanation: '"Ik" öznesinde "zich voelen" -> "ik voel me" olur.'
+  },
+  'ch108:zich herinneren': {
+    sentenceWithBlank: 'Ik ___ dat gesprek nog goed.',
+    correctUsage: 'herinner me',
+    distractors: ['herinner zich', 'vergis me', 'vraag me af'],
+    explanation: 'Bir şeyi hatırlamak için "Ik herinner me..." yapısı kullanılır.'
+  },
+  'ch108:zich redden': {
+    sentenceWithBlank: 'Red jij ___ wel in het Nederlands?',
+    correctUsage: 'je',
+    distractors: ['me', 'zich', 'ons'],
+    explanation: '"Jij" öznesi için dönüşlük zamiri "je" olur: "Red jij je wel...?"'
+  },
+  'ch108:zich vergissen': {
+    sentenceWithBlank: 'Sorry, ik heb ___ vergist.',
+    correctUsage: 'me',
+    distractors: ['zich', 'ons', 'je'],
+    explanation: '"Ik heb" ile dönüşlük zamiri "me" birlikte kullanılır.'
+  },
+
+  // Workshop 109
+  'ch109:worden': {
+    sentenceWithBlank: 'Het huis ___ dit jaar verbouwd.',
+    correctUsage: 'wordt',
+    distractors: ['worden', 'is', 'door'],
+    explanation: 'Tekil "Het huis" öznesiyle şimdiki zaman pasif yardımcı fiili "wordt" olur.'
+  },
+  'ch109:zijn': {
+    sentenceWithBlank: 'De brief ___ gisteren verstuurd.',
+    correctUsage: 'is',
+    distractors: ['wordt', 'heeft', 'door'],
+    explanation: 'Tamamlanmış geçmiş pasif eylemlerde "zijn" ("is") yardımcı fiili kullanılır.'
+  },
+  'ch109:door': {
+    sentenceWithBlank: 'Het rapport wordt ___ het team geschreven.',
+    correctUsage: 'door',
+    distractors: ['van', 'met', 'op'],
+    explanation: 'Edilgen cümlede eylemi yapan özne "door" edatıyla belirtilir.'
+  },
+  'ch109:oplossen': {
+    sentenceWithBlank: 'Het probleem moet snel ___ worden.',
+    correctUsage: 'opgelost',
+    distractors: ['oplossen', 'gemaakt', 'door'],
+    explanation: 'Pasif cümlede "worden" önünde fiilin ortacı ("opgelost") yer alır.'
+  },
+  'ch109:maken': {
+    sentenceWithBlank: 'De afspraken worden op tijd ___.',
+    correctUsage: 'gemaakt',
+    distractors: ['maken', 'opgelost', 'door'],
+    explanation: '"Worden" ile birlikte "maken" fiilinin ortacı "gemaakt" kullanılır.'
   }
 };

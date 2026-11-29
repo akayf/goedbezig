@@ -85,6 +85,8 @@ export interface MistakeRecord {
   explanation: string;
 }
 
+export type StudyTrack = 'curriculum' | 'workshop';
+
 export interface AppState {
   accent: AccentCode;
   speechSpeed: SpeechSpeed;
@@ -92,6 +94,9 @@ export interface AppState {
   masteredWords: string[];
   mistakes: MistakeRecord[];
   activeChapterId: number;
+  activeTrack: StudyTrack;
+  activeCurriculumId?: number;
+  activeWorkshopId?: number;
 }
 
 export interface PronunciationSound {
